@@ -1,4 +1,13 @@
 #!/bin/bash
+# ==========================================================================
+# Autor: Dr. José Juan Torres Martínez
+# Docente de Ciencias Químicas
+# Universidad Autónoma de San Luis Potosí (UASLP)
+# México
+#
+# Material académico para estudiantes
+# Serie "RNA-seq" (avanzado) — Módulo 06
+# ==========================================================================
 # Cuantificación con Salmon de las 6 corridas de RNA-seq de
 # Chlorella vulgaris (PRJNA378177), con las lecturas limpias del
 # Módulo 04 y el ensamblaje de Trinity del Módulo 05.
