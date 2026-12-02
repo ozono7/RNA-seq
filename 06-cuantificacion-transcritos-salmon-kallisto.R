@@ -438,6 +438,37 @@ print(resumen)
 # --------------------------------------------------------------------------
 # Todos los gráficos se exportan al final de esta sección con ggsave()
 # activo, en PNG a 300 dpi.
+# Paleta y tema de publicación (EVA-01 Light + contraste EVA-02).
+eva_control <- "#90EE90"
+eva_purpura <- "#8E7CC3"
+eva_magenta <- "#FF1493"
+eva_violeta <- "#5E4396"
+eva_lavanda <- "#C5B4E3"
+eva_ambar   <- "#FF9F1C"
+eva_gris    <- "#BDBDBD"
+eva_rojo02  <- "#E63946"
+eva_naranja <- "#FF6B00"
+eva_tinta   <- "#1A1A1A"
+eva_subtxt  <- "#4A4A4A"
+
+tema_publicacion <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 13, hjust = 0.5, color = eva_tinta),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5, color = eva_subtxt),
+    plot.title.position = "plot",
+    axis.title = element_text(face = "bold", size = 12, color = eva_tinta),
+    axis.text = element_text(size = 10.5, color = eva_tinta),
+    axis.ticks = element_line(color = eva_tinta, linewidth = 0.5),
+    panel.border = element_rect(color = eva_tinta, fill = NA, linewidth = 0.7),
+    panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.text = element_text(size = 10.5, color = eva_tinta),
+    plot.margin = margin(10, 14, 10, 10)
+  )
 
 # --- Gráfico 1: distribución de TPM ---------------------------------------
 # La mayoría de los transcritos se expresa poco y unos pocos se
@@ -446,12 +477,13 @@ print(resumen)
 # existe. Cada barra cuenta cuántos transcritos caen en ese rango de
 # expresión.
 g_distribucion <- ggplot(cuant_salmon, aes(x = log_tpm)) +
-  geom_histogram(bins = 40, fill = "#2E7D6B", colour = "white") +
+  geom_histogram(bins = 40, fill = eva_purpura, colour = eva_tinta, linewidth = 0.25) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.10))) +
   labs(title = "Distribución de la expresión (TPM) en SRR5314137",
        subtitle = "Submuestra de 100,000 pares de lecturas, cuantificación con Salmon",
-       x = "log10(TPM + 1)  [TPM: transcritos por millón, adimensional]",
+       x = expression(bold(log)[bold("10")] * bold("(TPM + 1) [transcritos por millón, adimensional]")),
        y = "Número de transcritos") +
-  theme_minimal()
+  tema_publicacion
 
 # Interpretación: El eje X es log10(TPM + 1), donde TPM son los
 # transcritos por millón, una medida adimensional: no tiene unidades
@@ -480,12 +512,14 @@ top15 <- cuant_salmon %>%
   mutate(transcrito = fct_reorder(transcrito, tpm))
 
 g_top <- ggplot(top15, aes(x = tpm, y = transcrito)) +
-  geom_col(fill = "#2E7D6B") +
+  geom_col(fill = eva_purpura, colour = eva_tinta, linewidth = 0.35, width = 0.74) +
+  scale_x_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.08))) +
   labs(title = "Los 15 transcritos más expresados en SRR5314137",
        subtitle = "Cuantificación con Salmon, submuestra de 100,000 pares",
-       x = "TPM  [transcritos por millón, adimensional]",
+       x = "TPM (transcritos por millón, adimensional)",
        y = "Transcrito (ID de Trinity)") +
-  theme_minimal()
+  tema_publicacion +
+  theme(axis.text.y = element_text(size = 9.5, color = eva_tinta))
 
 # Interpretación: El eje X es el TPM (transcritos por millón,
 # adimensional) y el eje Y lista los 15 transcritos con mayor TPM,
@@ -509,14 +543,15 @@ g_top <- ggplot(top15, aes(x = tpm, y = transcrito)) +
 # transcrito.
 g_conteos_tpm <- ggplot(cuant_salmon,
                         aes(x = log_conteos, y = log_tpm)) +
-  geom_point(alpha = 0.4, size = 1.2, colour = "#2E7D6B") +
+  geom_point(shape = 21, fill = eva_purpura, colour = eva_tinta,
+             alpha = 0.55, size = 1.6, stroke = 0.25) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed",
-              colour = "grey40") +
+              colour = eva_magenta, linewidth = 0.75) +
   labs(title = "Conteos estimados frente a TPM (Salmon)",
        subtitle = "Cada punto es un transcrito de SRR5314137",
-       x = "log10(conteos estimados + 1)  [conteos: número de lecturas, adimensional]",
-       y = "log10(TPM + 1)  [TPM: transcritos por millón, adimensional]") +
-  theme_minimal()
+       x = expression(bold(log)[bold("10")] * bold("(conteos estimados + 1)")),
+       y = expression(bold(log)[bold("10")] * bold("(TPM + 1)"))) +
+  tema_publicacion
 
 # Interpretación: El eje X es log10(conteos estimados + 1) y el eje Y
 # es log10(TPM + 1); ambas son medidas adimensionales (conteos de
@@ -537,12 +572,14 @@ g_conteos_tpm <- ggplot(cuant_salmon,
 # --- Gráfico 4: longitud del transcrito frente a TPM -----------------------
 g_longitud_tpm <- ggplot(cuant_salmon,
                          aes(x = longitud, y = log_tpm)) +
-  geom_point(alpha = 0.4, size = 1.2, colour = "#2E7D6B") +
+  geom_point(shape = 21, fill = eva_purpura, colour = eva_tinta,
+             alpha = 0.55, size = 1.6, stroke = 0.25) +
+  scale_x_continuous(labels = scales::comma) +
   labs(title = "Longitud del transcrito frente a su expresión (Salmon)",
        subtitle = "Cada punto es un transcrito de SRR5314137",
        x = "Longitud del transcrito (nt)",
-       y = "log10(TPM + 1)  [TPM: transcritos por millón, adimensional]") +
-  theme_minimal()
+       y = expression(bold(log)[bold("10")] * bold("(TPM + 1)"))) +
+  tema_publicacion
 
 # Interpretación: El eje X es la longitud del transcrito en
 # nucleótidos (nt) y el eje Y es log10(TPM + 1), con el TPM en
@@ -576,15 +613,18 @@ if (tiene_kallisto && exists("cuant_kallisto")) {
 
   g_comparacion <- ggplot(comparacion,
                           aes(x = log_salmon, y = log_kallisto)) +
-    geom_point(alpha = 0.4, size = 1.2, colour = "#2E7D6B") +
+    geom_point(shape = 21, fill = eva_purpura, colour = eva_tinta,
+               alpha = 0.55, size = 1.6, stroke = 0.25) +
     geom_abline(slope = 1, intercept = 0, linetype = "dashed",
-                colour = "grey40") +
+                colour = eva_magenta, linewidth = 0.75) +
     labs(title = "Salmon frente a Kallisto: TPM por transcrito",
-         subtitle = paste0("SRR5314137, Pearson r = ", round(cor_pearson, 3),
-                           "; Spearman rho = ", round(cor_spearman, 3)),
-         x = "log10(TPM Salmon + 1)  [TPM: transcritos por millón, adimensional]",
-         y = "log10(TPM Kallisto + 1)  [TPM: transcritos por millón, adimensional]") +
-    theme_minimal()
+         subtitle = bquote("SRR5314137, Pearson " * italic("r") * " = " *
+                             .(sprintf("%.3f", cor_pearson)) *
+                             "; Spearman " * italic(rho) * " = " *
+                             .(sprintf("%.3f", cor_spearman))),
+         x = expression(bold(log)[bold("10")] * bold("(TPM Salmon + 1)")),
+         y = expression(bold(log)[bold("10")] * bold("(TPM Kallisto + 1)"))) +
+    tema_publicacion
 
   # Interpretación: Los dos ejes son log10(TPM + 1), uno con el TPM
   # de Salmon y otro con el de Kallisto; el TPM es adimensional en
@@ -611,16 +651,17 @@ if (tiene_kallisto && exists("cuant_kallisto")) {
 }
 
 # Exportar todos los gráficos en PNG a 300 dpi.
-ggsave("06_distribucion_tpm.png", g_distribucion, width = 8, height = 5,
-       dpi = 300)
-ggsave("06_top_transcritos.png", g_top, width = 9, height = 6, dpi = 300)
-ggsave("06_conteos_vs_tpm.png", g_conteos_tpm, width = 7, height = 6,
-       dpi = 300)
-ggsave("06_longitud_vs_tpm.png", g_longitud_tpm, width = 7, height = 6,
-       dpi = 300)
+ggsave("06_distribucion_tpm.png", g_distribucion, width = 8.5, height = 5.2,
+       dpi = 300, bg = "white")
+ggsave("06_top_transcritos.png", g_top, width = 9.5, height = 6,
+       dpi = 300, bg = "white")
+ggsave("06_conteos_vs_tpm.png", g_conteos_tpm, width = 7.5, height = 6,
+       dpi = 300, bg = "white")
+ggsave("06_longitud_vs_tpm.png", g_longitud_tpm, width = 7.5, height = 6,
+       dpi = 300, bg = "white")
 if (!is.null(g_comparacion)) {
-  ggsave("06_salmon_vs_kallisto.png", g_comparacion, width = 7, height = 6,
-         dpi = 300)
+  ggsave("06_salmon_vs_kallisto.png", g_comparacion, width = 7.5, height = 6,
+         dpi = 300, bg = "white")
 }
 
 # --------------------------------------------------------------------------

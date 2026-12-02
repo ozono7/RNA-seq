@@ -765,6 +765,44 @@ if (hay_trim) {
 }
 
 # --------------------------------------------------------------------------
+# Paleta y tema de publicación (EVA-01 Light + contraste EVA-02)
+# --------------------------------------------------------------------------
+eva_control <- "#90EE90"
+eva_purpura <- "#8E7CC3"
+eva_magenta <- "#FF1493"
+eva_violeta <- "#5E4396"
+eva_lavanda <- "#C5B4E3"
+eva_ambar   <- "#FF9F1C"
+eva_gris    <- "#BDBDBD"
+eva_rojo02  <- "#E63946"
+eva_naranja <- "#FF6B00"
+eva_tinta   <- "#1A1A1A"
+eva_subtxt  <- "#4A4A4A"
+
+col_etapa <- c("Antes" = eva_rojo02, "Después" = eva_purpura)
+
+tema_publicacion <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 13, hjust = 0.5, color = eva_tinta),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5, color = eva_subtxt),
+    plot.title.position = "plot",
+    axis.title = element_text(face = "bold", size = 12, color = eva_tinta),
+    axis.text = element_text(size = 10.5, color = eva_tinta),
+    axis.ticks = element_line(color = eva_tinta, linewidth = 0.5),
+    panel.border = element_rect(color = eva_tinta, fill = NA, linewidth = 0.7),
+    panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    strip.background = element_rect(fill = "#F3EFFA", color = eva_tinta, linewidth = 0.6),
+    strip.text = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.text = element_text(size = 10.5, color = eva_tinta),
+    plot.margin = margin(10, 14, 10, 10)
+  )
+
+# --------------------------------------------------------------------------
 # 12. Gráfico 1: calidad media por posición, antes y después (fastp)
 # --------------------------------------------------------------------------
 # La curva es la calidad media Phred que reporta fastp en cada
@@ -775,22 +813,23 @@ if (!is.null(calidad_fastp)) {
   grafico_calidad_antes_despues <- ggplot(calidad_fastp, aes(
     x = posicion, y = calidad, color = etapa, linetype = extremo
   )) +
-    geom_line(linewidth = 1) +
-    geom_hline(yintercept = 30, linetype = "dashed", color = "#59A14F") +
-    geom_hline(yintercept = 20, linetype = "dashed", color = "#F28E2B") +
-    annotate("text", x = 74, y = 31, label = "Q30", color = "#59A14F", size = 3.5) +
-    annotate("text", x = 74, y = 21, label = "Q20", color = "#F28E2B", size = 3.5) +
-    scale_color_manual(values = c("Antes" = "#E15759", "Después" = "#4E79A7")) +
+    geom_hline(yintercept = 30, linetype = "dashed", color = eva_violeta, linewidth = 0.65) +
+    geom_hline(yintercept = 20, linetype = "dashed", color = eva_naranja, linewidth = 0.65) +
+    geom_line(linewidth = 1.05) +
+    annotate("text", x = 75, y = 30.8, label = "Q30", color = eva_violeta,
+             size = 3.5, hjust = 1, fontface = "bold") +
+    annotate("text", x = 75, y = 20.8, label = "Q20", color = eva_naranja,
+             size = 3.5, hjust = 1, fontface = "bold") +
+    scale_color_manual(values = col_etapa) +
     labs(
       title = "Calidad por base antes y después de la limpieza (SRR5314137)",
       subtitle = "fastp: curvas de calidad media por posición, extremos R1 y R2",
       x = "Posición en la lectura (nucleótidos, nt)",
-      y = "Calidad media Phred (adimensional)",
+      y = expression(bold("Calidad media Phred (") * bolditalic("Q") * bold(")")),
       color = "Etapa",
       linetype = "Extremo"
     ) +
-    theme_minimal(base_size = 12) +
-    theme(legend.position = "bottom")
+    tema_publicacion
 
   print(grafico_calidad_antes_despues)
 
@@ -799,15 +838,15 @@ if (!is.null(calidad_fastp)) {
   # (nucleótidos); el eje vertical es la calidad media Phred, un número
   # adimensional: Q30 significa 1 error por cada 1,000 bases y Q20, 1
   # error por cada 100 bases. La curva roja es la lectura cruda y la
-  # azul es la lectura limpia; la línea continua es R1 y la punteada es
+  # púrpura es la lectura limpia; la línea continua es R1 y la punteada es
   # R2. En la lectura cruda la calidad cae hacia el final, como se vio
-  # en el Módulo 03. Después de limpiar, la curva azul queda por encima
+  # en el Módulo 03. Después de limpiar, la curva púrpura queda por encima
   # de la roja en casi todas las posiciones: los extremos de baja
   # calidad se recortaron y la calidad media sube. La caída de la
   # última posición (76 nt) no desaparece del todo: las lecturas que
   # conservan los 76 nt siguen teniendo su base final más baja, pero
   # la caída es menor que antes (en R2 pasa de 30.6 a 31.7 de Phred y
-  # en R1 de 34.0 a 34.4). Si la curva azul quedara por debajo de Q30
+  # en R1 de 34.0 a 34.4). Si la curva púrpura quedara por debajo de Q30
   # en alguna zona, habría que revisar los parámetros de recorte.
 
   ggsave(
@@ -833,18 +872,18 @@ longitud_resumen <- muestra_r %>%
 grafico_longitud_antes_despues <- ggplot(longitud_resumen, aes(
   x = longitud_nt, y = lecturas, fill = etapa
 )) +
-  geom_col(position = "dodge") +
+  geom_col(position = "dodge", color = eva_tinta, linewidth = 0.2) +
   facet_wrap(~extremo, ncol = 1) +
-  scale_fill_manual(values = c("Antes" = "#E15759", "Después" = "#4E79A7")) +
+  scale_fill_manual(values = col_etapa) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.10))) +
   labs(
     title = "Longitud de las lecturas antes y después de la limpieza (SRR5314137)",
-    subtitle = "Submuestra de 50,000 lecturas por archivo, verificación en R con ShortRead",
+    subtitle = expression("Submuestra de " * italic("n") * " = 50,000 lecturas por archivo, verificación en R con ShortRead"),
     x = "Longitud de lectura (nucleótidos, nt)",
     y = "Número de lecturas",
     fill = "Etapa"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_longitud_antes_despues)
 
@@ -855,7 +894,7 @@ print(grafico_longitud_antes_despues)
 # más alta está en 76 nt, la longitud modal, con una cola de lecturas
 # más cortas a la izquierda (ver Módulo 03, gráfico 5). Después de
 # limpiar, la barra de 76 nt sigue siendo la más alta pero baja un
-# poco, y aparecen barras azules en longitudes menores: una parte de
+# poco, y aparecen barras púrpura en longitudes menores: una parte de
 # las lecturas perdió bases del final al recortar la cola de baja
 # calidad. La longitud media baja poco (en R1 de 75.55 a 75.45 nt y en
 # R2 de 75.59 a 75.08 nt), porque la mayoría de las lecturas conserva
@@ -881,20 +920,21 @@ ggsave(
 grafico_calidad_lectura_antes_despues <- ggplot(muestra_r, aes(
   x = calidad_media, fill = etapa
 )) +
-  geom_histogram(binwidth = 1, alpha = 0.7, position = "identity") +
-  geom_vline(xintercept = 30, linetype = "dashed", color = "#59A14F") +
-  geom_vline(xintercept = 20, linetype = "dashed", color = "#F28E2B") +
+  geom_histogram(binwidth = 1, alpha = 0.65, position = "identity",
+                 color = eva_tinta, linewidth = 0.25) +
+  geom_vline(xintercept = 30, linetype = "dashed", color = eva_violeta, linewidth = 0.7) +
+  geom_vline(xintercept = 20, linetype = "dashed", color = eva_naranja, linewidth = 0.7) +
   facet_wrap(~extremo, ncol = 1) +
-  scale_fill_manual(values = c("Antes" = "#E15759", "Después" = "#4E79A7")) +
+  scale_fill_manual(values = col_etapa) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.12))) +
   labs(
     title = "Calidad media por lectura antes y después de la limpieza (SRR5314137)",
-    subtitle = "Submuestra de 50,000 lecturas por archivo, verificación en R con ShortRead",
-    x = "Calidad media por lectura (Phred, adimensional)",
+    subtitle = expression("Submuestra de " * italic("n") * " = 50,000 lecturas por archivo, verificación en R con ShortRead"),
+    x = expression(bold("Calidad media por lectura (Phred, ") * bolditalic("Q") * bold(")")),
     y = "Número de lecturas",
     fill = "Etapa"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_calidad_lectura_antes_despues)
 
@@ -905,12 +945,12 @@ print(grafico_calidad_lectura_antes_despues)
 # 50,000 lecturas por archivo. Antes de limpiar, el histograma rojo
 # forma un pico por encima de Q30 con una cola hacia la izquierda:
 # son las lecturas que traen bases malas al final. Después de limpiar,
-# el histograma azul queda casi igual que el rojo, con un
+# el histograma púrpura queda casi igual que el rojo, con un
 # desplazamiento pequeño hacia la derecha: la cola de calidades bajas
 # se acorta porque esas bases se recortaron y las lecturas malas se
 # descartaron, y el pico se mueve un poco hacia calidades más altas
 # (en R2 el % Q30 sube de 84.8 a 86.1 y en R1 de 92.7 a 93.1). La
-# línea verde marca Q30 y la naranja Q20. Si después de limpiar el
+# línea violeta marca Q30 y la naranja Q20. Si después de limpiar el
 # pico quedara por debajo de Q30, la corrida tendría un problema de
 # calidad que el recorte no alcanza a corregir.
 
@@ -930,14 +970,14 @@ if (hay_fastp) {
   grafico_retenidas <- ggplot(retenidas, aes(
     x = etapa, y = cantidad, fill = etapa
   )) +
-    geom_col() +
+    geom_col(color = eva_tinta, linewidth = 0.35, width = 0.6) +
     geom_text(
       aes(label = format(cantidad, big.mark = ",", scientific = FALSE)),
-      vjust = -0.5, size = 3.5
+      vjust = -0.45, size = 3.5, color = eva_tinta, fontface = "bold"
     ) +
     facet_wrap(~metrica, scales = "free_y") +
-    scale_fill_manual(values = c("Antes" = "#E15759", "Después" = "#4E79A7")) +
-    scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+    scale_fill_manual(values = col_etapa) +
+    scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.16))) +
     labs(
       title = "Lecturas y bases retenidas tras la limpieza (SRR5314137)",
       subtitle = "fastp: totales antes y después de filtrar, corrida completa",
@@ -945,7 +985,7 @@ if (hay_fastp) {
       y = "Cantidad",
       fill = "Etapa"
     ) +
-    theme_minimal(base_size = 12) +
+    tema_publicacion +
     theme(legend.position = "none")
 
   print(grafico_retenidas)

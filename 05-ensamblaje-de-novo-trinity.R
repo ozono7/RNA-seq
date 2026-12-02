@@ -892,6 +892,40 @@ print(resumen_ensamblaje)
 write_csv(resumen_ensamblaje, "05_resumen_ensamblaje.csv")
 
 # --------------------------------------------------------------------------
+# Paleta y tema de publicación (EVA-01 Light + contraste EVA-02)
+# --------------------------------------------------------------------------
+eva_control <- "#90EE90"
+eva_purpura <- "#8E7CC3"
+eva_magenta <- "#FF1493"
+eva_violeta <- "#5E4396"
+eva_lavanda <- "#C5B4E3"
+eva_ambar   <- "#FF9F1C"
+eva_gris    <- "#BDBDBD"
+eva_rojo02  <- "#E63946"
+eva_naranja <- "#FF6B00"
+eva_tinta   <- "#1A1A1A"
+eva_subtxt  <- "#4A4A4A"
+
+tema_publicacion <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 13, hjust = 0.5, color = eva_tinta),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5, color = eva_subtxt),
+    plot.title.position = "plot",
+    axis.title = element_text(face = "bold", size = 12, color = eva_tinta),
+    axis.text = element_text(size = 10.5, color = eva_tinta),
+    axis.ticks = element_line(color = eva_tinta, linewidth = 0.5),
+    panel.border = element_rect(color = eva_tinta, fill = NA, linewidth = 0.7),
+    panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.text = element_text(size = 10.5, color = eva_tinta),
+    plot.margin = margin(10, 14, 10, 10)
+  )
+
+# --------------------------------------------------------------------------
 # 12. Gráfico 1: distribución de longitudes de los transcritos
 # --------------------------------------------------------------------------
 # El histograma cuenta cuántos transcritos hay de cada longitud. El
@@ -906,25 +940,26 @@ grafico_longitudes <- ggplot(
   tibble(longitud_nt = longitudes),
   aes(x = longitud_nt)
 ) +
-  geom_histogram(bins = 60, fill = "#4E79A7", color = "white") +
+  geom_histogram(bins = 60, fill = eva_purpura, color = eva_tinta, linewidth = 0.2) +
   geom_vline(
-    xintercept = n50, linetype = "dashed", color = "#E15759", linewidth = 1
+    xintercept = n50, linetype = "dashed", color = eva_magenta, linewidth = 0.9
   ) +
   annotate(
-    "text", x = n50 * 1.3, y = 0, label = paste0("N50 = ", n50, " nt"),
-    color = "#E15759", size = 4, hjust = 0, vjust = -1
+    "text", x = n50 * 1.15, y = Inf, label = paste0("N50 = ", n50, " nt"),
+    color = eva_magenta, size = 3.8, hjust = 0, vjust = 1.8, fontface = "bold"
   ) +
-  scale_x_log10() +
+  scale_x_log10(labels = scales::comma) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.12))) +
   labs(
     title = "Distribución de longitudes de los transcritos (SRR5314137)",
     subtitle = paste0(
       "Ensamblaje de novo con Trinity, submuestra de ",
       formatC(n_pares_submuestra, format = "d", big.mark = ","), " pares de lecturas"
     ),
-    x = "Longitud del transcrito (nucleótidos, nt; escala logarítmica)",
+    x = expression(bold("Longitud del transcrito (nt, escala ") * bold(log)[bold("10")] * bold(")")),
     y = "Número de transcritos"
   ) +
-  theme_minimal(base_size = 12)
+  tema_publicacion
 
 print(grafico_longitudes)
 
@@ -937,7 +972,7 @@ print(grafico_longitudes)
 # entre 200 y 500 nt, que es la longitud mínima que Trinity reporta
 # (200 nt por defecto), y la cola de la derecha, mucho más baja,
 # llega hasta los transcritos más largos, de varios miles de nt. La
-# línea roja marca el N50: la mitad de las bases del ensamblaje está
+# línea magenta marca el N50: la mitad de las bases del ensamblaje está
 # en transcritos de al menos esa longitud. Si la montaña de la
 # izquierda fuera casi todo el ensamblaje y el N50 quedara por debajo
 # de 300 nt, el ensamblaje estaría fragmentado: habría que ensamblar
@@ -971,27 +1006,28 @@ grafico_curva_n50 <- ggplot(
   curva_acumulada,
   aes(x = puesto, y = pct_bases_acumulado)
 ) +
-  geom_line(color = "#4E79A7", linewidth = 1) +
-  geom_hline(yintercept = 50, linetype = "dashed", color = "#59A14F") +
-  geom_vline(xintercept = l50, linetype = "dashed", color = "#E15759") +
+  geom_hline(yintercept = 50, linetype = "dashed", color = eva_violeta, linewidth = 0.65) +
+  geom_vline(xintercept = l50, linetype = "dashed", color = eva_magenta, linewidth = 0.65) +
+  geom_line(color = eva_purpura, linewidth = 1.1) +
   geom_point(
     data = curva_acumulada %>% filter(puesto == l50),
     aes(x = puesto, y = pct_bases_acumulado),
-    color = "#E15759", size = 3
+    shape = 21, fill = eva_magenta, color = eva_tinta, size = 3.4, stroke = 0.7
   ) +
   annotate(
-    "text", x = l50, y = 58,
+    "text", x = l50 * 0.85, y = 58,
     label = paste0("N50 = ", n50, " nt (L50 = ", l50, ")"),
-    color = "#E15759", size = 4, hjust = 1
+    color = eva_magenta, size = 3.8, hjust = 1, fontface = "bold"
   ) +
-  scale_x_log10() +
+  scale_x_log10(labels = scales::comma) +
+  scale_y_continuous(limits = c(0, 102), expand = expansion(mult = c(0, 0.02))) +
   labs(
     title = "Curva acumulada de bases del ensamblaje (SRR5314137)",
     subtitle = "Transcritos ordenados de mayor a menor longitud",
-    x = "Puesto del transcrito, del más largo al más corto (escala logarítmica)",
-    y = "Bases acumuladas (% de la longitud total del ensamblaje)"
+    x = expression(bold("Puesto del transcrito, del más largo al más corto (escala ") * bold(log)[bold("10")] * bold(")")),
+    y = "Bases acumuladas (% de la longitud total)"
   ) +
-  theme_minimal(base_size = 12)
+  tema_publicacion
 
 print(grafico_curva_n50)
 
@@ -1004,9 +1040,9 @@ print(grafico_curva_n50)
 # curva sube muy rápido al principio porque los primeros transcritos
 # son largos y cada uno aporta muchas bases; después se aplana,
 # porque los miles de transcritos cortos que quedan aportan muy poco
-# cada uno. La línea verde marca el 50 % de las bases y la línea roja
+# cada uno. La línea violeta marca el 50 % de las bases y la línea magenta
 # el L50: el número de transcritos que hace falta para llegar a esa
-# mitad. El punto rojo es el N50: la longitud del transcrito que
+# mitad. El punto magenta es el N50: la longitud del transcrito que
 # completa el 50 %. Un ensamblaje contiguo tiene una curva que sube
 # rápido y un L50 pequeño (pocos transcritos largos explican la mitad
 # del ensamblaje); un ensamblaje fragmentado tiene una curva que sube
@@ -1039,16 +1075,18 @@ grafico_clases <- clases_longitud %>%
     )
   ) %>%
   ggplot(aes(x = clase, y = porcentaje, fill = medida)) +
-  geom_col(position = "dodge") +
+  geom_col(position = position_dodge(width = 0.78), width = 0.72,
+           color = eva_tinta, linewidth = 0.35) +
   geom_text(
-    aes(label = paste0(round(porcentaje, 1), " %")),
-    position = position_dodge(width = 0.9), vjust = -0.5, size = 3.5
+    aes(label = sprintf("%.1f%%", porcentaje)),
+    position = position_dodge(width = 0.78), vjust = -0.45,
+    size = 3.4, color = eva_tinta, fontface = "bold"
   ) +
   scale_fill_manual(values = c(
-    "% de los transcritos" = "#4E79A7",
-    "% de las bases" = "#F28E2B"
+    "% de los transcritos" = eva_purpura,
+    "% de las bases"       = eva_naranja
   )) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.16))) +
   labs(
     title = "Transcritos por clase de longitud (SRR5314137)",
     subtitle = paste0(
@@ -1059,8 +1097,7 @@ grafico_clases <- clases_longitud %>%
     y = "Porcentaje (%)",
     fill = NULL
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_clases)
 
@@ -1068,10 +1105,10 @@ print(grafico_clases)
 # El eje horizontal agrupa los transcritos en cuatro clases según su
 # longitud (menos de 500 nt, 500 a 999 nt, 1,000 a 1,999 nt, y 2,000
 # nt o más) y el eje vertical es un porcentaje (%). Cada clase tiene
-# dos barras: la azul dice qué porcentaje de todos los transcritos
+# dos barras: la púrpura dice qué porcentaje de todos los transcritos
 # cae en esa clase y la naranja dice qué porcentaje de todas las
 # bases del ensamblaje aportan esos transcritos. Lo habitual es que
-# la barra azul más alta esté en la clase de menos de 500 nt (la
+# la barra púrpura más alta esté en la clase de menos de 500 nt (la
 # mayoría de los transcritos son cortos) y que la barra naranja más
 # alta esté en las clases largas (las bases están en pocos
 # transcritos largos). Esa diferencia es normal en un ensamblaje de

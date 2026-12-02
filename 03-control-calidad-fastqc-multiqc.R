@@ -458,6 +458,44 @@ longitud_por_lectura <- map_dfr(c("R1", "R2"), function(extremo) {
 })
 
 # --------------------------------------------------------------------------
+# Paleta y tema de publicación (EVA-01 Light + contraste EVA-02)
+# --------------------------------------------------------------------------
+eva_control <- "#90EE90"
+eva_purpura <- "#8E7CC3"
+eva_magenta <- "#FF1493"
+eva_violeta <- "#5E4396"
+eva_lavanda <- "#C5B4E3"
+eva_ambar   <- "#FF9F1C"
+eva_gris    <- "#BDBDBD"
+eva_rojo02  <- "#E63946"
+eva_naranja <- "#FF6B00"
+eva_tinta   <- "#1A1A1A"
+eva_subtxt  <- "#4A4A4A"
+
+col_extremo <- c("R1" = eva_purpura, "R2" = eva_naranja)
+
+tema_publicacion <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 13, hjust = 0.5, color = eva_tinta),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5, color = eva_subtxt),
+    plot.title.position = "plot",
+    axis.title = element_text(face = "bold", size = 12, color = eva_tinta),
+    axis.text = element_text(size = 10.5, color = eva_tinta),
+    axis.ticks = element_line(color = eva_tinta, linewidth = 0.5),
+    panel.border = element_rect(color = eva_tinta, fill = NA, linewidth = 0.7),
+    panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    strip.background = element_rect(fill = "#F3EFFA", color = eva_tinta, linewidth = 0.6),
+    strip.text = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.text = element_text(size = 10.5, color = eva_tinta),
+    plot.margin = margin(10, 14, 10, 10)
+  )
+
+# --------------------------------------------------------------------------
 # 8. Gráfico 1: calidad media por posición (como FastQC)
 # --------------------------------------------------------------------------
 # La línea es la calidad media Phred en cada posición de la lectura;
@@ -467,24 +505,25 @@ longitud_por_lectura <- map_dfr(c("R1", "R2"), function(extremo) {
 grafico_calidad_base <- ggplot(calidad_por_base, aes(
   x = posicion, y = media, color = extremo, fill = extremo
 )) +
-  geom_ribbon(aes(ymin = q1, ymax = q3), alpha = 0.2, color = NA) +
-  geom_line(linewidth = 1) +
-  geom_hline(yintercept = 30, linetype = "dashed", color = "#59A14F") +
-  geom_hline(yintercept = 20, linetype = "dashed", color = "#F28E2B") +
-  annotate("text", x = 74, y = 31, label = "Q30", color = "#59A14F", size = 3.5) +
-  annotate("text", x = 74, y = 21, label = "Q20", color = "#F28E2B", size = 3.5) +
-  scale_color_manual(values = c("R1" = "#4E79A7", "R2" = "#F28E2B")) +
-  scale_fill_manual(values = c("R1" = "#4E79A7", "R2" = "#F28E2B")) +
+  geom_ribbon(aes(ymin = q1, ymax = q3), alpha = 0.22, color = NA) +
+  geom_line(linewidth = 1.05) +
+  geom_hline(yintercept = 30, linetype = "dashed", color = eva_violeta, linewidth = 0.65) +
+  geom_hline(yintercept = 20, linetype = "dashed", color = eva_rojo02, linewidth = 0.65) +
+  annotate("text", x = 75, y = 30.8, label = "Q30", color = eva_violeta,
+           size = 3.5, hjust = 1, fontface = "bold") +
+  annotate("text", x = 75, y = 20.8, label = "Q20", color = eva_rojo02,
+           size = 3.5, hjust = 1, fontface = "bold") +
+  scale_color_manual(values = col_extremo) +
+  scale_fill_manual(values = col_extremo) +
   labs(
     title = "Calidad por base en la corrida de demostración (SRR5314137)",
-    subtitle = "Chlorella vulgaris WT_rep2, submuestra de 50,000 lecturas por archivo",
+    subtitle = expression(italic("Chlorella vulgaris") * " WT_rep2, submuestra de " * italic("n") * " = 50,000 lecturas por archivo"),
     x = "Posición en la lectura (nucleótidos, nt)",
-    y = "Calidad media Phred (adimensional)",
+    y = expression(bold("Calidad media Phred (") * bolditalic("Q") * bold(")")),
     color = "Extremo",
     fill = "Extremo"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_calidad_base)
 
@@ -516,20 +555,24 @@ ggsave(
 grafico_calidad_lectura <- ggplot(calidad_por_lectura, aes(
   x = calidad_media, fill = extremo
 )) +
-  geom_histogram(binwidth = 1, alpha = 0.7, position = "identity") +
-  geom_vline(xintercept = 30, linetype = "dashed", color = "#59A14F") +
-  geom_vline(xintercept = 20, linetype = "dashed", color = "#F28E2B") +
-  annotate("text", x = 31, y = 0, label = "Q30", color = "#59A14F", size = 3.5) +
-  scale_fill_manual(values = c("R1" = "#4E79A7", "R2" = "#F28E2B")) +
+  geom_histogram(binwidth = 1, alpha = 0.65, position = "identity",
+                 color = eva_tinta, linewidth = 0.25) +
+  geom_vline(xintercept = 30, linetype = "dashed", color = eva_violeta, linewidth = 0.7) +
+  geom_vline(xintercept = 20, linetype = "dashed", color = eva_rojo02, linewidth = 0.7) +
+  annotate("text", x = 29.5, y = Inf, label = "Q30", color = eva_violeta,
+           size = 3.5, hjust = 1, vjust = 1.8, fontface = "bold") +
+  annotate("text", x = 19.5, y = Inf, label = "Q20", color = eva_rojo02,
+           size = 3.5, hjust = 1, vjust = 1.8, fontface = "bold") +
+  scale_fill_manual(values = col_extremo) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.12))) +
   labs(
     title = "Calidad media por lectura (SRR5314137)",
-    subtitle = "Submuestra de 50,000 lecturas por archivo",
-    x = "Calidad media por lectura (Phred, adimensional)",
+    subtitle = expression("Submuestra de " * italic("n") * " = 50,000 lecturas por archivo"),
+    x = expression(bold("Calidad media por lectura (Phred, ") * bolditalic("Q") * bold(")")),
     y = "Número de lecturas",
     fill = "Extremo"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_calidad_lectura)
 
@@ -541,7 +584,7 @@ print(grafico_calidad_lectura)
 # las lecturas son buenas. Un pico ancho o desplazado hacia la
 # izquierda (calidades bajas) avisa de un problema en la corrida, y
 # un segundo pico separado puede indicar contaminación o una mezcla de
-# dos calidades distintas. La línea verde marca Q30 y la naranja Q20,
+# dos calidades distintas. La línea violeta marca Q30 y la roja Q20,
 # los dos umbrales de referencia del control de calidad.
 
 ggsave(
@@ -570,25 +613,26 @@ gc_resumen <- gc_por_lectura %>%
 grafico_gc <- ggplot(gc_por_lectura) +
   geom_histogram(
     aes(x = pct_gc, y = after_stat(density), fill = extremo),
-    binwidth = 1, alpha = 0.6, position = "identity"
+    binwidth = 1, alpha = 0.55, position = "identity",
+    color = eva_tinta, linewidth = 0.2
   ) +
   geom_vline(
     data = gc_resumen,
     aes(xintercept = media_gc, color = extremo),
-    linetype = "dashed", linewidth = 0.8
+    linetype = "dashed", linewidth = 0.85
   ) +
-  scale_fill_manual(values = c("R1" = "#4E79A7", "R2" = "#F28E2B")) +
-  scale_color_manual(values = c("R1" = "#4E79A7", "R2" = "#F28E2B")) +
+  scale_fill_manual(values = col_extremo) +
+  scale_color_manual(values = col_extremo) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.10))) +
   labs(
     title = "Contenido GC por lectura (SRR5314137)",
-    subtitle = "Submuestra de 50,000 lecturas por archivo; la línea marca el GC medio",
+    subtitle = expression("Submuestra de " * italic("n") * " = 50,000 lecturas por archivo; la línea punteada marca el GC medio"),
     x = "Contenido GC por lectura (%)",
     y = "Densidad (fracción de lecturas por punto de GC)",
     fill = "Extremo",
     color = "Extremo"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_gc)
 
@@ -621,22 +665,21 @@ ggsave(
 grafico_composicion <- ggplot(composicion_por_base, aes(
   x = posicion, y = porcentaje, color = base
 )) +
-  geom_line(linewidth = 0.9) +
-  geom_hline(yintercept = 25, linetype = "dotted", color = "grey40") +
+  geom_hline(yintercept = 25, linetype = "dashed", color = eva_tinta, linewidth = 0.5) +
+  geom_line(linewidth = 0.95) +
   facet_wrap(~extremo, ncol = 1) +
   scale_color_manual(values = c(
-    "A" = "#4E79A7", "C" = "#F28E2B", "G" = "#59A14F",
-    "T" = "#E15759", "N" = "grey50"
+    "A" = eva_ambar, "C" = eva_magenta, "G" = eva_violeta,
+    "T" = eva_rojo02, "N" = eva_gris
   )) +
   labs(
     title = "Composición de bases por posición (SRR5314137)",
-    subtitle = "Submuestra de 50,000 lecturas por archivo; la línea punteada marca el 25 %",
+    subtitle = expression("Submuestra de " * italic("n") * " = 50,000 lecturas por archivo; la línea discontinua marca el 25 %"),
     x = "Posición en la lectura (nucleótidos, nt)",
     y = "Lecturas con esa base en esa posición (%)",
     color = "Base"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_composicion)
 
@@ -679,17 +722,17 @@ ggsave(
 grafico_longitud <- ggplot(longitud_por_lectura, aes(
   x = factor(longitud_nt), fill = extremo
 )) +
-  geom_bar(position = "dodge") +
-  scale_fill_manual(values = c("R1" = "#4E79A7", "R2" = "#F28E2B")) +
+  geom_bar(position = "dodge", color = eva_tinta, linewidth = 0.25) +
+  scale_fill_manual(values = col_extremo) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.10))) +
   labs(
     title = "Longitud de las lecturas (SRR5314137)",
-    subtitle = "Submuestra de 50,000 lecturas por archivo",
+    subtitle = expression("Submuestra de " * italic("n") * " = 50,000 lecturas por archivo"),
     x = "Longitud de lectura (nucleótidos, nt)",
     y = "Número de lecturas",
     fill = "Extremo"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_longitud)
 

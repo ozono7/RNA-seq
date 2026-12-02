@@ -306,6 +306,46 @@ if (nzchar(Sys.which("fasterq-dump"))) {
 #   SRR5314137_2.fastq.gz: 77a05c6fd6eb6a91ce3cdf6c4d4d288c
 
 # --------------------------------------------------------------------------
+# Paleta y tema de publicación (EVA-01 Light + contraste EVA-02)
+# --------------------------------------------------------------------------
+eva_control <- "#90EE90"
+eva_purpura <- "#8E7CC3"
+eva_magenta <- "#FF1493"
+eva_violeta <- "#5E4396"
+eva_lavanda <- "#C5B4E3"
+eva_ambar   <- "#FF9F1C"
+eva_gris    <- "#BDBDBD"
+eva_rojo02  <- "#E63946"
+eva_naranja <- "#FF6B00"
+eva_tinta   <- "#1A1A1A"
+eva_subtxt  <- "#4A4A4A"
+
+col_condicion <- c(
+  "WT"  = eva_control,
+  "EMS" = eva_rojo02,
+  "UV"  = eva_purpura
+)
+
+tema_publicacion <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 13, hjust = 0.5, color = eva_tinta),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5, color = eva_subtxt),
+    plot.title.position = "plot",
+    axis.title = element_text(face = "bold", size = 12, color = eva_tinta),
+    axis.text = element_text(size = 10.5, color = eva_tinta),
+    axis.ticks = element_line(color = eva_tinta, linewidth = 0.5),
+    panel.border = element_rect(color = eva_tinta, fill = NA, linewidth = 0.7),
+    panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.text = element_text(size = 10.5, color = eva_tinta),
+    plot.margin = margin(10, 14, 10, 10)
+  )
+
+# --------------------------------------------------------------------------
 # 6. Gráfico 1: tamaño de cada corrida, en gigabases
 # --------------------------------------------------------------------------
 # Cada barra es una corrida (SRR) y su altura es el total de bases
@@ -317,25 +357,22 @@ grafico_bases <- ggplot(tabla_muestras, aes(
   y = bases_gb,
   fill = condicion
 )) +
-  geom_col() +
+  geom_col(color = eva_tinta, linewidth = 0.35, width = 0.68) +
   geom_text(
-    aes(label = paste0(round(bases_gb, 2), " Gb")),
-    hjust = -0.1, size = 3.5
+    aes(label = sprintf("%.2f Gb", bases_gb)),
+    hjust = -0.12, size = 3.5, color = eva_tinta, fontface = "bold"
   ) +
   coord_flip() +
   scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
-  scale_fill_manual(values = c(
-    "WT" = "#4E79A7", "EMS" = "#F28E2B", "UV" = "#59A14F"
-  )) +
+  scale_fill_manual(values = col_condicion) +
   labs(
     title = "Tamaño de cada corrida de RNA-seq (PRJNA378177)",
-    subtitle = "Chlorella vulgaris: cepa silvestre (WT) y mutantes de alta producción de lípidos (EMS y UV)",
+    subtitle = expression(italic("Chlorella vulgaris") * ": cepa silvestre (WT) y mutantes de alta producción de lípidos (EMS y UV)"),
     x = "Corrida (código SRR del SRA)",
     y = "Bases secuenciadas (gigabases, Gb)",
     fill = "Condición"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_bases)
 
@@ -343,8 +380,8 @@ print(grafico_bases)
 # El eje horizontal mide las bases secuenciadas en gigabases (Gb), donde
 # 1 Gb son 1,000 millones de nucleótidos. El eje vertical lista las 6
 # corridas del estudio, cada una con su código SRR, y el color indica la
-# condición: azul para la cepa silvestre (WT), naranja para el mutante
-# EMS y verde para el mutante UV. Todas las corridas están entre 0.18 y
+# condición: verde neón para la cepa silvestre (WT), rojo para el mutante
+# EMS y púrpura para el mutante UV. Todas las corridas están entre 0.18 y
 # 0.79 Gb, es decir, en el mismo orden de magnitud: ninguna muestra quedó
 # con una cantidad de datos mucho menor que las demás, así que ninguna
 # se descarta por falta de profundidad antes del análisis. La corrida
@@ -373,16 +410,14 @@ grafico_longitud <- ggplot(tabla_muestras, aes(
   y = longitud_lectura_nt,
   fill = condicion
 )) +
-  geom_col() +
+  geom_col(color = eva_tinta, linewidth = 0.35, width = 0.68) +
   geom_text(
-    aes(label = paste0(round(longitud_lectura_nt, 1), " nt")),
-    hjust = -0.1, size = 3.5
+    aes(label = sprintf("%.1f nt", longitud_lectura_nt)),
+    hjust = -0.12, size = 3.5, color = eva_tinta, fontface = "bold"
   ) +
   coord_flip() +
   scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
-  scale_fill_manual(values = c(
-    "WT" = "#4E79A7", "EMS" = "#F28E2B", "UV" = "#59A14F"
-  )) +
+  scale_fill_manual(values = col_condicion) +
   labs(
     title = "Longitud media de lectura por corrida (PRJNA378177)",
     subtitle = "Calculada como bases totales entre número de lecturas",
@@ -390,8 +425,7 @@ grafico_longitud <- ggplot(tabla_muestras, aes(
     y = "Longitud media de lectura (nucleótidos, nt)",
     fill = "Condición"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  tema_publicacion
 
 print(grafico_longitud)
 

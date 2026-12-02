@@ -180,6 +180,45 @@ conteos_normalizados <- counts(dds, normalized = TRUE)
 head(conteos_normalizados[, 1:4])
 
 # --------------------------------------------------------------------------
+# Paleta y tema de publicación (EVA-01 Light + contraste EVA-02)
+# --------------------------------------------------------------------------
+eva_control <- "#90EE90"
+eva_purpura <- "#8E7CC3"
+eva_magenta <- "#FF1493"
+eva_violeta <- "#5E4396"
+eva_lavanda <- "#C5B4E3"
+eva_ambar   <- "#FF9F1C"
+eva_gris    <- "#BDBDBD"
+eva_rojo02  <- "#E63946"
+eva_naranja <- "#FF6B00"
+eva_tinta   <- "#1A1A1A"
+eva_subtxt  <- "#4A4A4A"
+
+col_trat <- c("untrt" = eva_control, "trt" = eva_purpura)
+etiq_trat <- c("untrt" = "Sin tratar", "trt" = "Tratado (dexametasona)")
+
+tema_publicacion <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 13, hjust = 0.5, color = eva_tinta),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5, color = eva_subtxt),
+    plot.title.position = "plot",
+    axis.title = element_text(face = "bold", size = 12, color = eva_tinta),
+    axis.text = element_text(size = 10.5, color = eva_tinta),
+    axis.ticks = element_line(color = eva_tinta, linewidth = 0.5),
+    panel.border = element_rect(color = eva_tinta, fill = NA, linewidth = 0.7),
+    panel.grid.major = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    strip.background = element_rect(fill = "#F3EFFA", color = eva_tinta, linewidth = 0.6),
+    strip.text = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 11, color = eva_tinta),
+    legend.text = element_text(size = 10.5, color = eva_tinta),
+    plot.margin = margin(10, 14, 10, 10)
+  )
+
+# --------------------------------------------------------------------------
 # 7. Gráfico 1. Tamaño de librería por muestra
 # --------------------------------------------------------------------------
 # Barras: una por muestra. La altura es el tamaño de librería en
@@ -190,16 +229,19 @@ grafico_libreria <- ggplot(resumen_muestras,
                            aes(x = muestra,
                                y = tamano_libreria_millones,
                                fill = tratamiento)) +
-  geom_col() +
+  geom_col(color = eva_tinta, linewidth = 0.35, width = 0.68) +
   facet_wrap(~ linea_celular, scales = "free_x") +
+  scale_fill_manual(values = col_trat, labels = etiq_trat) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.10))) +
   labs(
     title = "Tamaño de librería por muestra (conjunto airway)",
+    subtitle = "Lecturas totales agrupadas por línea celular y tratamiento",
     x = "Muestra (código SRR)",
     y = "Tamaño de librería (millones de lecturas)",
     fill = "Tratamiento"
   ) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  tema_publicacion +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1, size = 9.5, color = eva_tinta))
 
 print(grafico_libreria)
 
@@ -237,15 +279,17 @@ grafico_distribucion <- ggplot(datos_largos,
                                aes(x = muestra,
                                    y = conteo_log10,
                                    fill = tratamiento)) +
-  geom_boxplot(outlier.shape = NA) +
+  geom_boxplot(outlier.shape = NA, color = eva_tinta, linewidth = 0.45, width = 0.65) +
+  scale_fill_manual(values = col_trat, labels = etiq_trat) +
   labs(
-    title = "Distribución de conteos normalizados por muestra (conjunto airway)",
+    title = "Distribución de conteos normalizados por muestra",
+    subtitle = "Conjunto airway: factores de tamaño de DESeq2 en escala logarítmica",
     x = "Muestra (código SRR)",
-    y = "log10(conteo normalizado + 1)",
+    y = expression(bold(log)[bold("10")] * bold("(conteo normalizado + 1)")),
     fill = "Tratamiento"
   ) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  tema_publicacion +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1, size = 9.5, color = eva_tinta))
 
 print(grafico_distribucion)
 
@@ -298,19 +342,22 @@ print(varianza_explicada[1:2])
 
 grafico_pca <- ggplot(datos_pca,
                       aes(x = PC1, y = PC2,
-                          color = tratamiento,
+                          fill = tratamiento,
                           shape = linea_celular)) +
-  geom_point(size = 4) +
+  geom_point(size = 4.2, color = eva_tinta, stroke = 0.75) +
+  scale_fill_manual(values = col_trat, labels = etiq_trat) +
+  scale_shape_manual(values = c(21, 22, 23, 24)) +
+  guides(fill = guide_legend(override.aes = list(shape = 21))) +
   labs(
-    title = "PCA de las muestras (conjunto airway, conteos con vst)",
-    x = paste0("PC1 (", round(varianza_explicada[1], 1),
-               "% de la varianza)"),
-    y = paste0("PC2 (", round(varianza_explicada[2], 1),
-               "% de la varianza)"),
-    color = "Tratamiento",
+    title = "Análisis de componentes principales (PCA) de las muestras",
+    subtitle = "Conjunto airway: conteos transformados con vst (DESeq2)",
+    x = sprintf("PC1 (%.1f%% de la varianza)", varianza_explicada[1]),
+    y = sprintf("PC2 (%.1f%% de la varianza)", varianza_explicada[2]),
+    fill = "Tratamiento",
     shape = "Línea celular"
   ) +
-  theme_minimal()
+  tema_publicacion +
+  theme(legend.box = "vertical")
 
 print(grafico_pca)
 
@@ -372,11 +419,11 @@ write.csv(datos_pca, "00_pca_muestras.csv", row.names = FALSE)
 # --------------------------------------------------------------------------
 # Los tres gráficos se exportan al final del script, en PNG a 300 dpi.
 ggsave("00_tamano_libreria.png", plot = grafico_libreria,
-       width = 8, height = 5, dpi = 300)
+       width = 8.5, height = 5.2, dpi = 300, bg = "white")
 ggsave("00_distribucion_conteos.png", plot = grafico_distribucion,
-       width = 8, height = 5, dpi = 300)
+       width = 8.5, height = 5.2, dpi = 300, bg = "white")
 ggsave("00_pca_muestras.png", plot = grafico_pca,
-       width = 7, height = 5, dpi = 300)
+       width = 7.5, height = 5.4, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Qué aprendimos
