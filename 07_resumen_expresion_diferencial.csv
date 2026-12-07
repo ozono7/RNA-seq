@@ -1,0 +1,4 @@
+contraste,genes_probados,genes_con_padj,genes_diferenciales,mayor_expresion,menor_expresion
+airway: dex vs control,22369,18032,609,352,257
+Chlorella: UV vs WT,2420,684,10,7,3
+Chlorella: EMS vs WT,2420,2420,8,7,1

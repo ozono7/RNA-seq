@@ -49,8 +49,9 @@ Módulo 07.
 | 04 | `04-limpieza-lecturas-trimmomatic-fastp.R` | Limpieza de lecturas con Trimmomatic y fastp: quitar adaptadores, recortar los extremos de baja calidad y filtrar por longitud mínima, con verificación del antes y el después (corrida de demostración SRR5314137) |
 | 05 | `05-ensamblaje-de-novo-trinity.R` | Ensamblaje de novo del transcriptoma con Trinity: reconstruir los transcritos sin genoma de referencia, estadísticas del ensamblaje (N50, GC) y porcentaje de lecturas mapeadas de vuelta con bowtie2 (corrida de demostración SRR5314137, submuestra de 100,000 pares) |
 | 06 | `06-cuantificacion-transcritos-salmon-kallisto.R` | Cuantificación de transcritos con Salmon y Kallisto: TPM y conteos estimados por transcrito, importación con tximport de Bioconductor, matrices de conteos y de TPM, y comparación Salmon-Kallisto (corrida de demostración SRR5314137, submuestra de 100,000 pares) |
+| 07 | `07-expresion-diferencial-deseq2.R` | Expresión diferencial con DESeq2: factores de tamaño, dispersión y prueba de Wald; gráficos MA, volcán, PCA, distancias entre muestras y mapas de calor. Parte A con el conjunto `airway` (dexametasona frente a control, 609 genes diferenciales de 22,369 probados) y Parte B con las 6 corridas de *Chlorella vulgaris* (UV y EMS frente a WT, submuestras de 100,000 pares por corrida; 10 transcritos diferenciales con UV y 8 con EMS, de 2,420 probados; 2 en común, en la misma dirección) |
 
-Próximo módulo: 07 — Expresión diferencial con DESeq2.
+Próximo módulo: 08 — Expresión diferencial sin réplicas (NOISeq).
 
 ## Reglas
 
@@ -63,4 +64,3 @@ Próximo módulo: 07 — Expresión diferencial con DESeq2.
 ## Licencia
 
 Material académico de uso libre para fines educativos.
-
